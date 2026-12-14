@@ -1,0 +1,9 @@
+# for Windows
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
+rustflags = ["-Zshare-generics=off", "-Ctarget-feature=+crt-static"]
+rustdocflags = ["-Clinker=rust-lld.exe"]
+
+[target.x86_64-unknown-linux-gnu]
+linker = "clang"
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]
