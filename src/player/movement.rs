@@ -1,60 +1,48 @@
 use bevy::prelude::*;
 
-use crate::{controls::mapper::Controls, player::Player};
+use crate::{
+    controls::Controls,
+    player::{
+        Player,
+        physics::{Force, Physics},
+    },
+};
 
-const MAX_VELOCITY: f32 = 200.;
-const JUMP_FORCE: Vec2 = Vec2 { x: 0., y: 2000. };
-const MOVEMENT_FORCE_RIGHT: Vec2 = Vec2 { x: 10., y: 0. };
-const MOVEMENT_FORCE_LEFT: Vec2 = Vec2 { x: -10., y: 0. };
-const GRAVITY: Vec2 = Vec2 { x: 0., y: -20. };
-
-#[derive(Component, Default)]
-pub struct Velocity(Vec2);
-
-pub fn move_player(
-    controls: Res<Controls>,
-    time: Res<Time>,
-    mut query: Query<(&mut Transform, &mut Velocity), With<Player>>,
-) {
-    let Ok((mut transform, mut velocity)) = query.single_mut() else {
+pub fn move_player(controls: Res<Controls>, mut query: Query<&mut Physics, With<Player>>) {
+    let Ok(mut physics) = query.single_mut() else {
         return;
     };
 
-    let dt = time.delta_secs();
-    let mut f_net = GRAVITY;
-
+    let is_grounded = physics.is_grounded();
     if controls.move_down() {
         // TODO: implement dropping down a platform
-    }
-    if controls.move_left() {
-        f_net += MOVEMENT_FORCE_LEFT;
-    }
-    if controls.move_right() {
-        f_net += MOVEMENT_FORCE_RIGHT;
+    } else if controls.move_left() {
+        physics.apply_force(build_direction_force(false, is_grounded));
+    } else if controls.move_right() {
+        physics.apply_force(build_direction_force(true, is_grounded));
     }
 
-    if controls.jump() {
-        println!("Here");
-        f_net += JUMP_FORCE;
+    if controls.jump() && is_grounded {
+        physics.apply_force(build_jump_force());
     }
+}
 
-    // 1. Calculate acceleration (F = ma). Assume m = 1 for now.
-    let acceleration = f_net;
-
-    // 2. Update velocity
-    velocity.0 += acceleration * dt;
-
-    // 3. Clamp velocity magnitude
-    velocity.0 = velocity.0.clamp_length_max(MAX_VELOCITY);
-
-    // 4. Update position
-    transform.translation.x += velocity.0.x * dt;
-    transform.translation.y += velocity.0.y * dt;
-
-    // TODO: Hard-coded sprite size, find a better way
-    if transform.translation.y < 50. {
-        transform.translation.y = 50.;
+fn build_jump_force() -> Force {
+    Force {
+        id: String::from("JUMP"),
+        force: Vec2 { x: 0., y: 3000. },
+        force_timer: Timer::from_seconds(0.2, TimerMode::Once),
     }
+}
 
-    // println!("{:?}", transform.translation);
+fn build_direction_force(is_positive: bool, is_grounded: bool) -> Force {
+    let magnitude = if !is_grounded { 900. } else { 1500. };
+    let x = if is_positive { magnitude } else { -magnitude };
+    let id = if is_positive { "RIGHT" } else { "LEFT" };
+
+    Force {
+        id: id.to_string(),
+        force: Vec2 { x, y: 0. },
+        force_timer: Timer::from_seconds(0.1, TimerMode::Once),
+    }
 }

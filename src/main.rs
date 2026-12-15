@@ -1,25 +1,27 @@
-use bevy::prelude::*;
+use bevy::{prelude::*, window::WindowResolution};
 
 mod controls;
+mod map;
 mod player;
 
-fn main() {
-    App::new()
-        .add_plugins(DefaultPlugins)
-        .insert_resource(ClearColor(Color::hsl(333., 0.577, 0.62)))
-        .init_resource::<controls::mapper::Controls>()
-        .add_systems(Startup, setup)
-        .add_systems(Update, controls::mapper::capture_input)
-        .add_plugins(player::PlayerPlugin)
-        .run();
-}
+use crate::map::generate::map_pixel_dimensions;
 
-fn setup(mut commands: Commands) {
-    commands.spawn((
-        Camera2d,
-        Projection::Orthographic(OrthographicProjection {
-            viewport_origin: Vec2::ZERO,
-            ..OrthographicProjection::default_2d()
-        }),
-    ));
+fn main() {
+    let map_size = map_pixel_dimensions();
+
+    App::new()
+        .add_plugins((
+            DefaultPlugins.set(WindowPlugin {
+                primary_window: Some(Window {
+                    resolution: WindowResolution::new(map_size.x as u32, map_size.y as u32),
+                    resizable: false,
+                    ..default()
+                }),
+                ..default()
+            }),
+            player::PlayerPlugin,
+            map::MapPlugin,
+            controls::ControlsPlugin,
+        ))
+        .run();
 }

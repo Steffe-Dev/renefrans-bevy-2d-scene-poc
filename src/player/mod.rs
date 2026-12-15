@@ -1,8 +1,9 @@
 use bevy::prelude::*;
 
-use crate::player::movement::Velocity;
+use crate::{map::generate::PLAYER_SIZE, player::physics::Physics};
 
 mod movement;
+mod physics;
 
 #[derive(Component)]
 pub struct Player;
@@ -12,15 +13,15 @@ pub struct PlayerPlugin;
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, build_player)
-            .add_systems(Update, movement::move_player);
+            .add_systems(Update, (movement::move_player, physics::apply_physics));
     }
 }
 
 fn build_player(mut commands: Commands) {
     commands.spawn((
-        Sprite::from_color(Color::WHITE, Vec2::new(100., 100.)),
+        Sprite::from_color(Color::WHITE, PLAYER_SIZE),
         Player,
         Transform::from_xyz(100.0, 50., 0.0),
-        Velocity::default(),
+        Physics::default(),
     ));
 }
