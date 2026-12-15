@@ -20,7 +20,7 @@ pub const TILE_SIZE: f32 = 32.;
 /// Size of a grid node in world units
 const NODE_SIZE: Vec3 = Vec3::new(TILE_SIZE, TILE_SIZE, 1.);
 
-pub const PLAYER_SIZE: Vec2 = Vec2::new(TILE_SIZE, TILE_SIZE);
+pub const PLAYER_SIZE: Vec2 = Vec2::new(TILE_SIZE * 2.0, TILE_SIZE * 2.0);
 
 pub const MAP_BOTTOM: f32 = -(TILE_SIZE * GRID_Y as f32 / 2.);
 

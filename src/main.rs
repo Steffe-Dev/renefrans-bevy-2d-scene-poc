@@ -1,8 +1,9 @@
 use bevy::{prelude::*, window::WindowResolution};
 
+mod characters;
 mod controls;
 mod map;
-mod player;
+mod physics;
 
 use crate::map::generate::map_pixel_dimensions;
 
@@ -24,9 +25,10 @@ fn main() {
                     }),
                     ..default()
                 }),
-            player::PlayerPlugin,
+            physics::PhysicsPlugin,
             map::MapPlugin,
             controls::ControlsPlugin,
+            characters::CharactersPlugin,
         ))
         .run();
 }
