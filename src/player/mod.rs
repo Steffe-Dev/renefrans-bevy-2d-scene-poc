@@ -1,6 +1,9 @@
 use bevy::prelude::*;
 
-use crate::{map::generate::PLAYER_SIZE, player::physics::Physics};
+use crate::{
+    map::generate::{PLAYER_BOTTOM, PLAYER_SIZE},
+    player::physics::Physics,
+};
 
 mod movement;
 mod physics;
@@ -21,7 +24,7 @@ fn build_player(mut commands: Commands) {
     commands.spawn((
         Sprite::from_color(Color::WHITE, PLAYER_SIZE),
         Player,
-        Transform::from_xyz(100.0, 50., 0.0),
+        Transform::from_xyz(100.0, PLAYER_BOTTOM, 0.0),
         Physics::default(),
     ));
 }

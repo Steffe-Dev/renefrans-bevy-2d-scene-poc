@@ -39,9 +39,16 @@ pub const TILEMAP: TilemapDefinition = TilemapDefinition {
     tile_height: 32,
     atlas_width: 256,
     atlas_height: 320,
-    sprites: &[TilemapSprite {
-        name: "water",
-        pixel_x: 32,
-        pixel_y: 192,
-    }],
+    sprites: &[
+        TilemapSprite {
+            name: "platform",
+            pixel_x: 32,
+            pixel_y: 192,
+        },
+        TilemapSprite {
+            name: "base",
+            pixel_x: 32,
+            pixel_y: 224,
+        },
+    ],
 };

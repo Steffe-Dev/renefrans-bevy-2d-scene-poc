@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::map::generate::PLAYER_SIZE;
+use crate::map::generate::{PLAYER_BOTTOM, PLAYER_SIZE};
 
 const GRAVITY: Vec2 = Vec2 { x: 0., y: -500. };
 const FRICTION_COEFFICIENT: f32 = 1.5;
@@ -54,7 +54,7 @@ pub fn apply_physics(time: Res<Time>, mut query: Query<(&mut Transform, &mut Phy
     let mut f_net = physics.forces.iter().map(|force| force.force).sum::<Vec2>() + GRAVITY;
 
     // TODO: Hard-coded sprite size, find a better way
-    if (transform.translation.y - PLAYER_SIZE.y / 2.) < COMPARISON_DELTA
+    if (transform.translation.y - PLAYER_BOTTOM) < COMPARISON_DELTA
         && physics.velocity.length() > 0.
     {
         let friction = if physics.velocity.x > 0. {
@@ -82,10 +82,10 @@ pub fn apply_physics(time: Res<Time>, mut query: Query<(&mut Transform, &mut Phy
     transform.translation.y += physics.velocity.y * dt;
 
     // TODO: Hard-coded sprite size, find a better way
-    if transform.translation.y <= PLAYER_SIZE.y / 2. {
+    if transform.translation.y <= PLAYER_BOTTOM {
         // We are on the ground
         physics.velocity.y = 0.;
-        transform.translation.y = PLAYER_SIZE.y / 2.;
+        transform.translation.y = PLAYER_BOTTOM;
         physics.currently_grounded = true;
     } else {
         physics.currently_grounded = false;
