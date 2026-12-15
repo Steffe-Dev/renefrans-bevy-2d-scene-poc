@@ -37,6 +37,16 @@ impl Controls {
     }
 }
 
+#[cfg(test)]
+impl Controls {
+    pub fn pressing_right() -> Self {
+        Self {
+            move_right: true,
+            ..Default::default()
+        }
+    }
+}
+
 pub fn capture_input(
     mut controls: ResMut<Controls>,
     gamepads: Query<&Gamepad>,

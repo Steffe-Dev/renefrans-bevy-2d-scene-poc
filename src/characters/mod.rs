@@ -7,6 +7,8 @@ use bevy::prelude::*;
 use bevy_common_assets::ron::RonAssetPlugin;
 use config::CharactersList;
 
+use crate::physics::apply_physics::apply_physics;
+
 #[derive(Component)]
 pub struct Player;
 
@@ -22,7 +24,7 @@ impl Plugin for CharactersPlugin {
                 (
                     spawn::initialise_player_character,
                     spawn::switch_character,
-                    movement::move_player,
+                    movement::move_player.before(apply_physics),
                     animation::animate_characters,
                     animation::update_animation_flags,
                 ),
