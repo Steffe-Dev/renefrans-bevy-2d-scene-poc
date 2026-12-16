@@ -9,12 +9,22 @@ pub enum AnimationType {
     Jump,
 }
 
+/// `Loop` wraps to the first frame. `Once` plays through and holds the last frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum AnimationPlayback {
+    #[default]
+    Loop,
+    Once,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AnimationDefinition {
     pub start_row: usize,
     pub frame_count: usize,
     pub frame_time: f32,
     pub directional: bool,
+    #[serde(default)]
+    pub playback: AnimationPlayback,
 }
 
 #[derive(Component, Asset, TypePath, Debug, Clone, Serialize, Deserialize)]

@@ -1,11 +1,7 @@
 use bevy::prelude::*;
 
 use crate::{
-    characters::{
-        Player,
-        animation::{AnimationController, AnimationState, Facing},
-        config::AnimationType,
-    },
+    characters::Player,
     controls::Controls,
     physics::{Physics, apply_physics},
 };
@@ -49,15 +45,13 @@ impl Plugin for MovementPlugin {
 pub(crate) fn move_player(
     controls: Res<Controls>,
     tuning: Res<MovementTuning>,
-    mut query: Query<(&mut AnimationController, &mut AnimationState, &mut Physics), With<Player>>,
+    mut query: Query<&mut Physics, With<Player>>,
 ) {
-    let Ok((mut animated, mut state, mut physics)) = query.single_mut() else {
+    let Ok(mut physics) = query.single_mut() else {
         return;
     };
 
     let is_grounded = physics.is_grounded();
-    state.is_jumping = !is_grounded;
-    state.is_moving = physics.has_velocity();
 
     if controls.move_down() {
         // TODO: implement dropping down a platform
@@ -66,19 +60,10 @@ pub(crate) fn move_player(
     if controls.move_left() || controls.move_right() {
         let is_positive = controls.move_right();
         let direction_force = build_direction_force(&tuning, is_positive, is_grounded);
-        animated.facing = Facing::from_direction(direction_force);
         physics.apply_force(direction_force);
-
-        // Only update animation if not jumping
-        if !state.is_jumping {
-            animated.current_animation = AnimationType::Walk;
-        }
-    } else if !state.is_jumping {
-        animated.current_animation = AnimationType::Walk;
     }
 
     if controls.jump() && is_grounded {
-        animated.current_animation = AnimationType::Jump;
         physics.apply_impulse(build_jump_impulse(&tuning));
     }
 }
@@ -113,8 +98,6 @@ mod test_movement {
             .insert_resource(TimeUpdateStrategy::FixedTimesteps(1));
 
         app.world_mut().spawn((
-            AnimationController::default(),
-            AnimationState::default(),
             Player,
             Transform::from_xyz(0.0, 100., 0.0),
             Physics::default(),

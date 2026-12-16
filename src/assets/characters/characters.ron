@@ -29,6 +29,7 @@
                 frame_count: 5,
                 frame_time: 0.1,
                 directional: true,
+                playback: Once,
             ),
         }
     ),

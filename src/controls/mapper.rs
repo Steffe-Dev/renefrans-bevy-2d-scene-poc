@@ -45,6 +45,28 @@ impl Controls {
             ..Default::default()
         }
     }
+
+    pub fn pressing_left() -> Self {
+        Self {
+            move_left: true,
+            ..Default::default()
+        }
+    }
+
+    pub fn holding_jump() -> Self {
+        Self {
+            jump: true,
+            ..Default::default()
+        }
+    }
+
+    pub fn pressing_both_directions() -> Self {
+        Self {
+            move_left: true,
+            move_right: true,
+            ..Default::default()
+        }
+    }
 }
 
 pub(crate) fn capture_input(
