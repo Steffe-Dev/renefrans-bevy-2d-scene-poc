@@ -79,7 +79,7 @@ fn register_gamepad_input(controls: &mut ResMut<Controls>, p1_ready: &Gamepad) {
         controls.move_down = left_stick_y < -GAMEPAD_JITTER || p1_ready.pressed(DPadDown);
     }
 
-    controls.jump = p1_ready.just_pressed(GamepadButton::South);
+    controls.jump = p1_ready.pressed(GamepadButton::South);
 }
 
 fn register_keyboard_input(mut controls: ResMut<Controls>, input: Res<ButtonInput<KeyCode>>) {
@@ -87,5 +87,5 @@ fn register_keyboard_input(mut controls: ResMut<Controls>, input: Res<ButtonInpu
     controls.move_left = input.pressed(KeyCode::ArrowLeft);
     controls.move_up = input.pressed(KeyCode::ArrowUp);
     controls.move_down = input.pressed(KeyCode::ArrowDown);
-    controls.jump = input.just_pressed(KeyCode::Space);
+    controls.jump = input.pressed(KeyCode::Space);
 }
