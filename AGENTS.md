@@ -87,6 +87,16 @@ The developer writes or reviews those tests and confirms they describe the inten
 
 When the developer has already written the tests, review those tests against the stated rules before discussing the body. Say which expectations match, and which ones do not, with the arithmetic. Do not treat a compiling test as a correct test.
 
+### Every preserved result has a failing test
+
+When a slice moves behaviour, name each observable result the old code produced that the slice still claims. Give each result its own test before removing the old code. Point the test at the plugin that will own the result.
+
+The expected value has to be one the entity does not already hold, so a missing system fails the assertion. Seed the opposite pose when the default would already match. Watch the test fail, then write the body.
+
+A test of some other result stays green when this one is deleted. The displacement test stayed green after the sprite pose was removed from `move_player`. The pose needed its own test.
+
+This slice is done only when each preserved result has a test you have seen fail while that result was missing.
+
 ## 5. Rust and Bevy Conventions
 
 Prefer idiomatic, modern Rust and Bevy practices.
