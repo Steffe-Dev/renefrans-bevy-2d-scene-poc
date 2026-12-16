@@ -3,6 +3,9 @@ name = "renefrans-bevy-2d-scene-poc"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "game"
+
 [dependencies]
 bevy = { version = "0.20.1", features = ["bevy_dev_tools"] }
 bevy_common_assets = { version = "0.18.0", features = ["ron"] }

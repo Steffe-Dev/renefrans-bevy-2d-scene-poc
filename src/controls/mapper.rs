@@ -47,7 +47,7 @@ impl Controls {
     }
 }
 
-pub fn capture_input(
+pub(crate) fn capture_input(
     mut controls: ResMut<Controls>,
     gamepads: Query<&Gamepad>,
     input: Res<ButtonInput<KeyCode>>,

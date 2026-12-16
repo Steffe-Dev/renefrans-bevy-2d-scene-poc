@@ -1,11 +1,10 @@
 use bevy::{prelude::*, window::WindowResolution};
 
-mod characters;
-mod controls;
-mod map;
-mod physics;
-
-use crate::map::generate::map_pixel_dimensions;
+use game::{
+    SimulationPlugin,
+    characters::CharactersPlugin,
+    map::{MapPlugin, map_pixel_dimensions},
+};
 
 fn main() {
     let map_size = map_pixel_dimensions();
@@ -25,10 +24,9 @@ fn main() {
                     }),
                     ..default()
                 }),
-            physics::PhysicsPlugin,
-            map::MapPlugin,
-            controls::ControlsPlugin,
-            characters::CharactersPlugin,
+            SimulationPlugin,
+            MapPlugin,
+            CharactersPlugin,
         ))
         .run();
 }

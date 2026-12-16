@@ -2,6 +2,17 @@ use bevy::prelude::*;
 
 pub(in crate::physics) const GRAVITY: Vec2 = Vec2 { x: 0., y: -500. };
 
+#[derive(Resource)]
+pub struct Ground {
+    pub y: f32,
+}
+
+impl Ground {
+    pub fn new(y: f32) -> Self {
+        Self { y }
+    }
+}
+
 #[derive(Component, Default, Debug)]
 pub struct Physics {
     velocity: Vec2,
@@ -11,6 +22,14 @@ pub struct Physics {
 }
 
 impl Physics {
+    pub fn new(velocity: Vec2, currently_grounded: bool) -> Self {
+        Self {
+            velocity,
+            currently_grounded,
+            ..default()
+        }
+    }
+
     pub fn apply_force(&mut self, force: Vec2) {
         self.forces.push(force);
     }
@@ -27,6 +46,10 @@ impl Physics {
         self.currently_grounded
     }
 
+    pub fn velocity(&self) -> Vec2 {
+        self.velocity
+    }
+
     pub(in crate::physics) fn set_grounded(&mut self, new: bool) {
         self.currently_grounded = new;
     }
@@ -37,10 +60,6 @@ impl Physics {
 
     pub(in crate::physics) fn take_net_force(&mut self) -> Vec2 {
         self.forces.drain(..).sum::<Vec2>() + GRAVITY
-    }
-
-    pub(in crate::physics) fn velocity(&self) -> Vec2 {
-        self.velocity
     }
 
     pub(in crate::physics) fn set_velocity(&mut self, new: Vec2) {

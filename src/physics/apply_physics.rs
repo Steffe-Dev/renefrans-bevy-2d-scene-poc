@@ -1,12 +1,16 @@
 use bevy::prelude::*;
 
 use super::physics::{GRAVITY, Physics};
-use crate::{map::generate::PLAYER_BOTTOM, physics::utility::body_step::step_body};
+use crate::physics::{Ground, utility::body_step::step_body};
 
 const FRICTION_COEFFICIENT: f32 = 1.5;
 const GROUND_TOLERANCE: f32 = 0.01;
 
-pub fn apply_physics(time: Res<Time>, mut query: Query<(&mut Transform, &mut Physics)>) {
+pub(crate) fn apply_physics(
+    time: Res<Time>,
+    ground: Res<Ground>,
+    mut query: Query<(&mut Transform, &mut Physics)>,
+) {
     let Ok((mut transform, mut physics)) = query.single_mut() else {
         return;
     };
@@ -15,7 +19,14 @@ pub fn apply_physics(time: Res<Time>, mut query: Query<(&mut Transform, &mut Phy
     let net_force = physics.take_net_force();
     let total_impulse = physics.drain_impulse_into_total();
 
-    apply_motion(&mut transform, &mut physics, net_force, total_impulse, dt);
+    apply_motion(
+        &mut transform,
+        &mut physics,
+        net_force,
+        total_impulse,
+        ground.y,
+        dt,
+    );
 }
 
 fn apply_motion(
@@ -23,6 +34,7 @@ fn apply_motion(
     physics: &mut Physics,
     net_force: Vec2,
     total_impulse: Vec2,
+    ground_y: f32,
     dt: f32,
 ) {
     let stepped = step_body(
@@ -31,7 +43,7 @@ fn apply_motion(
         physics.is_grounded(),
         net_force,
         total_impulse,
-        PLAYER_BOTTOM,
+        ground_y,
         GROUND_TOLERANCE,
         GRAVITY.abs().y * FRICTION_COEFFICIENT,
         dt,
@@ -58,9 +70,34 @@ mod test_physics {
         let mut physics = Physics::default();
         let net_force = Vec2 { x: 10., y: 0. };
         let impulse = Vec2 { x: 0., y: 0. };
-        apply_motion(&mut transform, &mut physics, net_force, impulse, 1.);
+        apply_motion(&mut transform, &mut physics, net_force, impulse, 0.0, 1.);
         assert_eq!(transform.translation, Vec3::new(10., 100., 20.));
         assert_eq!(physics.velocity(), Vec2::new(10., 0.));
         assert_eq!(physics.is_grounded(), false);
+    }
+
+    #[test]
+    fn apply_motion_snaps_to_the_given_ground() {
+        let mut transform = Transform::default();
+        transform.translation = Vec3 {
+            x: 0.,
+            y: -5.,
+            z: 4.,
+        };
+        let mut physics = Physics::new(Vec2::new(40., -10.), false);
+        let net_force = Vec2 { x: 0., y: 0. };
+        let impulse = Vec2 { x: 0., y: 0. };
+        let ground_y = 0.;
+        apply_motion(
+            &mut transform,
+            &mut physics,
+            net_force,
+            impulse,
+            ground_y,
+            1.,
+        );
+        assert_eq!(transform.translation, Vec3::new(40., 0., 4.));
+        assert_eq!(physics.velocity(), Vec2::new(40., 0.));
+        assert_eq!(physics.is_grounded(), true);
     }
 }

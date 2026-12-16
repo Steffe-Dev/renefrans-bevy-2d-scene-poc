@@ -1,7 +1,7 @@
 use crate::characters::Player;
 use crate::characters::animation::*;
 use crate::characters::config::{CharacterEntry, CharactersList};
-use crate::map::generate::PLAYER_BOTTOM;
+use crate::map::PLAYER_BOTTOM;
 use crate::physics::Physics;
 use bevy::prelude::*;
 
