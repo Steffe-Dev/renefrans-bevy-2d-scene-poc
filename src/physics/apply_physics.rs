@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
 use super::physics::{GRAVITY, Physics};
-use crate::physics::{Ground, utility::body_step::step_body};
+use crate::physics::{Ground, utility::step_body::step_body};
 
 const FRICTION_COEFFICIENT: f32 = 1.5;
 const GROUND_TOLERANCE: f32 = 0.01;
@@ -57,6 +57,7 @@ fn apply_motion(
 
 #[cfg(test)]
 mod test_physics {
+
     use super::*;
 
     #[test]

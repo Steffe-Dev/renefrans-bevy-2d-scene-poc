@@ -2,7 +2,7 @@
 
 Written 2026-12-16. This file is the curriculum and the spec. The research notes under `docs/research/` explain why the wave-function-collapse map cannot become the README level. Where those notes and this file disagree, this file wins.
 
-Nothing in this curriculum is implemented yet. Every TODO below is `pending`. The map still collapses a top-down sheet through `bevy_procedural_tilemaps`, and friction is still the single kinetic clamp in `step_body`.
+The static-friction tests are accepted. Every later TODO is `pending`. The map still collapses a top-down sheet through `bevy_procedural_tilemaps`, and friction is still the single kinetic clamp in `step_body`.
 
 ## How an agent uses this file
 
@@ -11,6 +11,8 @@ Read `AGENTS.md` before anything else. The developer writes every test and every
 Find the first TODO whose status is not `accepted`. Teach its concept, point at the rules in this file, and name the observable result. Then stop. Leave the signature, the tests, and the body to the developer.
 
 A compiling test can still be the wrong test. Check the developer's expectations against the rules. When one disagrees, show the arithmetic for that disagreement only, and leave the correction to the developer. Marking a TODO accepted comes with no preview of the next solution.
+
+When the developer shows code, review it for idiomatic Rust in the same turn. Look at ownership and borrowing, names, the standard library, and the patterns of the surrounding file. State the findings. Cite the line for each one. A review with no findings says so. Leave the edit to the developer.
 
 When the work satisfies the TODO, edit this file in the same turn:
 
@@ -127,7 +129,8 @@ These are accepted holes, not forgotten work.
 
 ### 1. Static friction tests
 
-- Status: `pending`
+- Status: `tests accepted`
+- Note: 2026-12-17. The limit in the step tests is `1000`. Rest at that force expects the origin and fails on the kinetic clamp with velocity `250` and position `250`. The same force from speed `40`, and rest at `1001`, expect the kinetic clamp.
 - Concept: static friction is a higher threshold that keeps a resting body still. The kinetic clamp already does that job for forces at or below `750`, so the new result has to sit above that magnitude.
 - Responsibility: tests that watch `step_body` for the three friction results in the rules.
 - Observable result: a force inside the open band fails on the current solver, and the two neighboring results are stated too. The body is still the kinetic clamp.

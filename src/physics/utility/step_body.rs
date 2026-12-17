@@ -64,6 +64,7 @@ fn apply_friction(velocity: &mut f32, friction: f32, dt: f32) {
 
 #[cfg(test)]
 mod test_step_body {
+
     use super::*;
 
     const GROUND_TOLERANCE: f32 = 0.01;
@@ -134,5 +135,103 @@ mod test_step_body {
                 grounded: true,
             }
         )
+    }
+
+    mod test_static_friction {
+        use super::*;
+
+        const STATIC_FRICTION: f32 = 1000.;
+        const KINETIC_FRICTION: f32 = 750.;
+
+        #[test]
+        fn rest_with_force_inside_static_band() {
+            let start_speed = 0.;
+            let horizontal_force = STATIC_FRICTION;
+
+            assert_eq!(
+                step_body(
+                    Vec2::new(0., 0.),
+                    Vec2::new(start_speed, 0.),
+                    true,
+                    Vec2::new(horizontal_force, -500.),
+                    Vec2::new(0., 0.),
+                    GROUND,
+                    GROUND_TOLERANCE,
+                    KINETIC_FRICTION,
+                    DT,
+                ),
+                BodyState {
+                    position: Vec2::new(0., 0.),
+                    velocity: Vec2::new(0., 0.),
+                    grounded: true,
+                }
+            )
+        }
+
+        #[test]
+        fn moving_with_force_inside_static_band() {
+            let start_speed = 40.;
+            let horizontal_force = STATIC_FRICTION;
+            let position_x_0 = 0.;
+
+            let velocity_x = kinetic_velocity(start_speed, horizontal_force);
+
+            assert_eq!(
+                step_body(
+                    Vec2::new(position_x_0, 0.),
+                    Vec2::new(start_speed, 0.),
+                    true,
+                    Vec2::new(horizontal_force, -500.),
+                    Vec2::new(0., 0.),
+                    GROUND,
+                    GROUND_TOLERANCE,
+                    KINETIC_FRICTION,
+                    DT,
+                ),
+                BodyState {
+                    position: Vec2::new(position_x_0 + velocity_x * DT, 0.),
+                    velocity: Vec2::new(velocity_x, 0.),
+                    grounded: true,
+                }
+            )
+        }
+
+        #[test]
+        fn rest_with_force_above_static_band() {
+            let start_speed = 0.;
+            let horizontal_force = STATIC_FRICTION + 1.;
+            let position_x_0 = 0.;
+
+            let velocity_x = kinetic_velocity(start_speed, horizontal_force);
+
+            assert_eq!(
+                step_body(
+                    Vec2::new(0., 0.),
+                    Vec2::new(start_speed, 0.),
+                    true,
+                    Vec2::new(horizontal_force, -500.),
+                    Vec2::new(0., 0.),
+                    GROUND,
+                    GROUND_TOLERANCE,
+                    KINETIC_FRICTION,
+                    DT,
+                ),
+                BodyState {
+                    position: Vec2::new(position_x_0 + velocity_x * DT, 0.),
+                    velocity: Vec2::new(velocity_x, 0.),
+                    grounded: true,
+                }
+            )
+        }
+
+        fn kinetic_velocity(start_speed: f32, horizontal_force: f32) -> f32 {
+            let speed = start_speed + horizontal_force * DT;
+            let friction_delta = KINETIC_FRICTION * DT;
+            if speed.abs() <= friction_delta {
+                0.
+            } else {
+                speed - speed.signum() * friction_delta
+            }
+        }
     }
 }
