@@ -47,4 +47,4 @@ Do not retune the fixed-step assertion back to `28.125`.
 
 ## After that
 
-Still one flat floor, mass 1, and one kinetic friction clamp. The old roadmap's later stages are static versus kinetic friction, then real collision (shapes, normals, more than one surface). Do not start those in the same slice as the schedule move.
+Static and kinetic friction are in `step_body`. The static limit is `1000`. Continue from `docs/plans/map-generator-mvp.md`. Collision stays a later item in that plan.

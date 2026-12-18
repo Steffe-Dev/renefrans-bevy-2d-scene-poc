@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 
 mod apply_physics;
+mod check_for_bump;
 mod physics;
 mod utility;
 

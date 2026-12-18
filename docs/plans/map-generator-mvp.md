@@ -2,13 +2,15 @@
 
 Written 2026-12-16. This file is the curriculum and the spec. The research notes under `docs/research/` explain why the wave-function-collapse map cannot become the README level. Where those notes and this file disagree, this file wins.
 
-The static-friction tests are accepted. Every later TODO is `pending`. The map still collapses a top-down sheet through `bevy_procedural_tilemaps`, and friction is still the single kinetic clamp in `step_body`.
+Static friction and the hand-built `Level` are accepted. Every later TODO is `pending`. The map still collapses a top-down sheet through `bevy_procedural_tilemaps`. The static limit is `1000`, in `step_body`. A resting grounded body at or below that limit stays put, and every other grounded horizontal step still uses the kinetic clamp.
 
 ## How an agent uses this file
 
 Read `AGENTS.md` before anything else. The developer writes every test and every body. Bevy in this repo is 0.20.1.
 
 Find the first TODO whose status is not `accepted`. Teach its concept, point at the rules in this file, and name the observable result. Then stop. Leave the signature, the tests, and the body to the developer.
+
+Split that teaching into two labeled parts. **Context** holds the concept, the rules, and the arithmetic. **Task** holds only what the developer writes or checks, where it goes, and the result that ends the slice. The task does not restate the context.
 
 A compiling test can still be the wrong test. Check the developer's expectations against the rules. When one disagrees, show the arithmetic for that disagreement only, and leave the correction to the developer. Marking a TODO accepted comes with no preview of the next solution.
 
@@ -30,7 +32,7 @@ Physics does not import the map module. Tests live in the library, next to the c
 
 Today's kinetic clamp lives in `step_body`. After horizontal speed gains `net_force.x * dt`, a body that was grounded at the start of the step loses up to `friction * dt` of horizontal speed, and a remainder smaller than that is set to zero. The magnitude passed in today is `750`, from `1.5` times the gravity magnitude `500`. A resting body with a horizontal force at or below `750` already stays still for one step. A new test of that case would pass on the current solver.
 
-The warm-up adds a static limit, a named constant beside that kinetic coefficient. The developer chooses the limit. It is strictly above `750` and strictly below `ground_force` (`1500`).
+The warm-up adds a static limit, a named constant in `step_body`. The developer chose `1000`. It is strictly above `750` and strictly below `ground_force` (`1500`). The kinetic magnitude stays the `friction` argument, computed in `apply_physics` from `FRICTION_COEFFICIENT`.
 
 - A resting grounded body, given a horizontal force above `750` and at or below the static limit, keeps its velocity and its position. This fails on today's solver.
 - The same force, when the horizontal speed at the start of the step is already non-zero, still takes the kinetic clamp.
@@ -38,7 +40,7 @@ The warm-up adds a static limit, a named constant beside that kinetic coefficien
 - Airborne steps and the vertical jump path stay as they are.
 - One flat floor, mass 1.
 
-When the friction body TODO is accepted, point `docs/handoffs/16-12-26-physics-solver-and-fixed-step.md` at this plan from its "After that" section.
+Accepted 2026-12-18. The "After that" section of `docs/handoffs/16-12-26-physics-solver-and-fixed-step.md` points here. The limit lives in the stepper rather than beside `FRICTION_COEFFICIENT`, because the regime needs the incoming horizontal speed.
 
 ### Geometry
 
@@ -65,7 +67,7 @@ A gap is the count of empty columns between two spans. The next span starts at `
 
 The start pose is the center of column `0`, standing on surface `0`.
 
-The bump check is a pure function beside `step_body`. Its only caller in this plan is the jump probe. Tests hand it positions. It takes its sizes as arguments. A trace bumps a destination when the box intersects that column's solid while the feet are still below the surface. The check carries a comment that it is provisional and should be consolidated with the collision engine when that engine exists.
+The bump check is a pure function beside `step_body`. Its only caller in this plan is the jump probe. Tests hand it positions. It takes the feet, the destination column, the destination row, and the two edges. A body-box function and a column-solid function, beside the check, turn those arguments into the two half-open rectangles. The check asks those functions. The probe passes the pose from `step_body` and the candidate column. It does not build the rectangles. Collision later absorbs the check and the column solid. The body box remains. A trace bumps a destination when the box intersects that column's solid while the feet are still below the surface. The check carries a comment that it is provisional and should be consolidated with the collision engine when that engine exists.
 
 The destination under test is that single column. Extra tiles of a wider landing are the same surface, and this pass does not re-test them. A shoulder clipping the next tile of a wide platform is a known hole, recorded again in Later.
 
@@ -137,21 +139,24 @@ These are accepted holes, not forgotten work.
 
 ### 2. Static friction body
 
-- Status: `pending`
+- Status: `accepted`
+- Note: 2026-12-18. `STATIC_FRICTION` is `1000` in `step_body`. Rest at that force stays at the origin. The same force from speed `40`, and rest at `1001`, take the kinetic clamp. Airborne motion, the jump, and `friction_can_stop_horizontal_velocity` stayed green.
 - Concept: the regime is chosen from the horizontal speed at the start of the step. Below the static limit, a resting body never leaves rest. Above it, the existing kinetic clamp is the sliding behavior.
-- Responsibility: the static limit, beside the kinetic coefficient, and the branch in the stepper.
+- Responsibility: the static limit in `step_body`, and the branch that reads the incoming horizontal speed. The kinetic magnitude stays the `friction` argument.
 - Observable result: the tests from TODO 1 pass. Airborne motion and the jump path are unchanged. The "After that" section of `docs/handoffs/16-12-26-physics-solver-and-fixed-step.md` points at this plan.
 
 ### 3. Level
 
-- Status: `pending`
+- Status: `accepted`
+- Note: 2026-12-18. Spans `0..=2` at y `0` and `5..=6` at y `1` report spawn `(0, 0)`, goal `(6, 1)`, and those spans. The body edge is the tile edge `32`. The landing cap is `12`.
 - Concept: the level is data. Spans, spawn, and goal are the whole course. Sprites, the stepper, and random numbers come later.
 - Responsibility: the geometry constants and a `Level` a test can build by hand.
 - Observable result: a hand-built course reports its spawn, its goal, and its spans under the coordinate rules above.
 
 ### 4. Bump-check tests
 
-- Status: `pending`
+- Status: `tests accepted`
+- Note: 2026-12-18. Feet are `Vec2` and the edges are `f32`. Against column `0`, row `0`: `(16, 0)` standing, `(48, -16)` column edge, and `(16, -64)` below the solid expect no bump. `(16, -16)` expects a bump and fails while `check_for_bump` returns `false`.
 - Concept: `step_body` has one ground line and will never report a tile hit. Overlap is a separate geometric question about the box standing on the feet.
 - Responsibility: tests that hand positions to the bump check, including a clean crossing and an overlap while the feet are still below the surface.
 - Observable result: the tests encode the box rules and fail while the function is a stub.

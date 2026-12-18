@@ -6,6 +6,7 @@ use crate::{map::generate::setup_generator, physics::Ground};
 
 mod assets;
 mod generate;
+mod level;
 mod models;
 mod rules;
 mod sockets;

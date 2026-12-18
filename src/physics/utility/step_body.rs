@@ -2,6 +2,8 @@ use bevy::prelude::*;
 
 use crate::physics::utility::vertical_step::step_vertical;
 
+const STATIC_FRICTION: f32 = 1000.;
+
 #[derive(Debug, Default, PartialEq)]
 pub(in crate::physics) struct BodyState {
     pub position: Vec2,
@@ -44,12 +46,21 @@ pub(in crate::physics) fn step_body(
     result.velocity.x += net_force.x * dt + impulse.x;
 
     if grounded {
+        let friction = friction_magnitude(velocity.x, net_force.x, friction);
         apply_friction(&mut result.velocity.x, friction, dt);
     }
 
     result.position.x += result.velocity.x * dt;
 
     result
+}
+
+fn friction_magnitude(velocity_x: f32, net_force_x: f32, friction: f32) -> f32 {
+    if velocity_x == 0. && net_force_x.abs() <= STATIC_FRICTION {
+        STATIC_FRICTION
+    } else {
+        friction
+    }
 }
 
 fn apply_friction(velocity: &mut f32, friction: f32, dt: f32) {
@@ -140,7 +151,6 @@ mod test_step_body {
     mod test_static_friction {
         use super::*;
 
-        const STATIC_FRICTION: f32 = 1000.;
         const KINETIC_FRICTION: f32 = 750.;
 
         #[test]
